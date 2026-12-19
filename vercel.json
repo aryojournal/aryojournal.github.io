@@ -11,20 +11,20 @@
       "destination": "/about.html"
     },
     {
-      "source": "/askaryo",
-      "destination": "/tanya.html"
-    },
-      {
-      "source": "/article",
-      "destination": "/artikel.html"
-    },
-    {
       "source": "/detail",
       "destination": "/detail.html"
     },
     {
       "source": "/contact",
       "destination": "/contact.html"
+    },
+    {
+      "source": "/article",
+      "destination": "/artikel.html"
+    },
+    {
+      "source": "/askaryo",
+      "destination": "/tanya.html"
     },
     {
       "source": "/mimin",
