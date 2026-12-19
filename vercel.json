@@ -16,7 +16,7 @@
     },
       {
       "source": "/artikel",
-      "destination": "/article.html"
+      "destination": "/artikel.html"
     },
     {
       "source": "/detail",
