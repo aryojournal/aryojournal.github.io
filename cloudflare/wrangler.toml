@@ -1,7 +1,0 @@
-name = "aryo-journal"
-main = "worker.js"
-compatibility_date = "2026-12-18"
-
-# Set this to the deployed Apps Script Web App URL (ending in /exec).
-[vars]
-ARYO_API_URL = "https://script.google.com/macros/s/AKfycbwqBcR9sIqK5hQT_QAWiQ5I3f1y2cd2xFNYr_pZUr5UE1YSWpkqrDsSW_5aNW7jwDvU/exec"
