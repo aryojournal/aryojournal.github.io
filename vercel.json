@@ -41,6 +41,22 @@
     {
       "source": "/feed",
       "destination": "/index.html"
+    },
+    {
+      "source": "/galeri",
+      "destination": "/galeri.html"
+    },
+    {
+      "source": "/gallery",
+      "destination": "/galeri.html"
+    },
+    {
+      "source": "/author",
+      "destination": "/author.html"
+    },
+    {
+      "source": "/kontributor",
+      "destination": "/kontributor.html"
     }
   ]
 }
