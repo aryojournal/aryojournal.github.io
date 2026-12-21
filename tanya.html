@@ -135,7 +135,7 @@ async function shareQuestionStory(question){
   }
   storyRoundRect(ctx,62,1625,956,235,34,'#2f3a2e');
   ctx.fillStyle='#e9efe4';ctx.font='700 27px Arial';ctx.fillText('BACA SELENGKAPNYA DI',104,1700);
-  ctx.fillStyle='#ffffff';ctx.font='700 48px Arial';ctx.fillText('aryojournal.co-id.id',104,1770);
+  ctx.fillStyle='#ffffff';ctx.font='700 48px Arial';ctx.fillText('aryojournal.web.id',104,1770);
   ctx.fillStyle='#dce5d4';ctx.font='24px Arial';ctx.fillText('Cerita pembaca · Aryo Journal',104,1820);
   ctx.fillStyle='#c5d0b8';ctx.font='700 19px Arial';ctx.fillText('© ARYO JOURNAL',104,1847);
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
@@ -144,7 +144,7 @@ async function shareQuestionStory(question){
   const file=new File([blob],filename,{type:'image/png'});
   const downloadStory=()=>{const url=URL.createObjectURL(blob);const anchor=document.createElement('a');anchor.href=url;anchor.download=filename;document.body.appendChild(anchor);anchor.click();anchor.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);toast('Story PNG berhasil dibuat.');};
   if(navigator.canShare&&navigator.canShare({files:[file]})){
-    try{await navigator.share({files:[file],title:'Tanya Aryo — Aryo Journal',text:'Baca selengkapnya di aryojournal.co-id.id'});}
+    try{await navigator.share({files:[file],title:'Tanya Aryo — Aryo Journal',text:'Baca selengkapnya di aryojournal.web.id'});}
     catch(error){if(error.name==='AbortError')return;downloadStory();}
   }else{downloadStory();}
 }
