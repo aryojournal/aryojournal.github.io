@@ -3,6 +3,14 @@
   "trailingSlash": false,
   "rewrites": [
     {
+      "source": "/sitemap.xml",
+      "destination": "https://aryo-journal.aryojournal.workers.dev/sitemap.xml"
+    },
+    {
+      "source": "/rss.xml",
+      "destination": "https://aryo-journal.aryojournal.workers.dev/rss.xml"
+    },
+    {
       "source": "/",
       "destination": "/index.html"
     },
