@@ -66,11 +66,44 @@
 .notify-fields{display:flex;gap:8px}
 .notify-fields .input{min-width:0}
 @media(max-width:600px){.ask-shell{gap:30px}.question-compose{padding:18px}.compose-bottom{align-items:flex-end}.compose-submit{gap:7px;flex-direction:column;align-items:flex-end}.compose-submit .aj-turnstile{max-width:100%}.bubble{max-width:96%;font-size:.94rem;padding:13px 15px}.answer-wrap{max-width:98%}.answer-bubble{font-size:.94rem;padding:15px 16px}.notify-fields{flex-direction:column}}
-\n@keyframes menuIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+@keyframes menuIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media(max-width:1000px){.nav-wrap{gap:14px}.main-nav{gap:14px}.brand{width:142px}.nav-ask{padding:9px 11px}.hero-grid{gap:36px}.detail-layout{grid-template-columns:minmax(0,1fr) 250px;gap:28px}.question-layout{grid-template-columns:320px minmax(0,1fr)}.footer-grid{grid-template-columns:1.4fr 1fr 1fr;gap:30px}.footer-grid>div:last-child{grid-column:2/4}}
 @media(max-width:800px){.shell{width:min(var(--shell),calc(100% - 36px))}.nav-wrap{min-height:70px}.brand{width:148px}.menu-toggle{display:grid;place-items:center}.nav-actions{margin-left:auto}.main-nav{display:none;position:absolute;left:0;right:0;top:70px;background:#fff;border-bottom:1px solid var(--line);padding:14px 18px 18px;align-items:stretch;gap:3px;box-shadow:0 16px 22px rgba(38,48,38,.06)}.site-header.menu-open .main-nav{display:flex;flex-direction:column}.main-nav>a,.nav-product>button{padding:10px 8px;text-align:left}.nav-product>button{width:100%;justify-content:space-between}.product-menu{position:static;box-shadow:none;margin:2px 0 6px;border-radius:8px}.nav-ask{display:none}.hero{padding:55px 0}.hero-grid{grid-template-columns:1fr;gap:28px}.hero-art{min-height:280px}.hero-art-card{max-width:360px}.hero-stamp{right:calc(50% - 185px)}.intro-strip{grid-template-columns:1fr;gap:15px}.feature-grid{grid-template-columns:1fr 1fr}.article-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.newsletter-grid{grid-template-columns:1fr}.detail-layout{grid-template-columns:1fr}.detail-aside{position:static;grid-template-columns:1fr 1fr}.question-layout{grid-template-columns:1fr}.question-form-card{position:static}.two-col{grid-template-columns:1fr}.footer-grid{grid-template-columns:1.3fr 1fr 1fr}.footer-grid>div:last-child{grid-column:auto}}
 @media(max-width:560px){.shell{width:calc(100% - 30px)}.nav-wrap{gap:8px}.brand{width:120px}.brand img{height:38px}.lang-btn{padding:6px}.lang-btn .flag{width:15px;height:10px}.lang-switch{gap:1px}.menu-toggle{width:38px;height:38px}.hero h1{font-size:2.45rem}.hero-copy{font-size:.96rem}.hero-art{min-height:235px}.hero-art-card{max-width:300px;padding:18px}.hero-stamp{right:0;bottom:5px}.section{padding:48px 0}.section-head{align-items:start;flex-direction:column}.feature-grid,.article-grid{grid-template-columns:1fr}.article-card{display:grid;grid-template-columns:116px 1fr}.thumb-frame{height:100%;min-height:144px;aspect-ratio:auto;border-bottom:0;border-right:1px solid var(--line)}.article-card-body{padding:13px}.article-card h3{font-size:1rem;margin:5px 0}.article-card p{font-size:.8rem;margin-bottom:7px}.article-meta{font-size:.68rem;gap:7px}.newsletter-form{flex-direction:column}.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}.detail-title{font-size:2.1rem}.detail-aside{grid-template-columns:1fr}.detail-toolbar{align-items:start;flex-direction:column}.article-content{font-size:.97rem}.article-content h2{font-size:1.45rem}.question-form-card{padding:18px}.bubble,.answer-bubble{max-width:100%;font-size:.86rem}.footer-grid{grid-template-columns:1fr 1fr;gap:28px}.footer-brand{grid-column:1/-1}.footer-grid>div:last-child{grid-column:1/-1}.footer-bottom{flex-direction:column;gap:5px}.page-hero{padding:45px 0 32px}.content-section{padding:36px 0}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
+/* Mobile overflow hardening: long anonymous stories must wrap inside the viewport. */
+.ask-shell,.question-feed,.question-list,.question-card,.bubble-meta,.answer-row,.answer-wrap{min-width:0;max-width:100%;}
+.question-card{width:100%;}
+.bubble{
+  display:block;
+  width:fit-content;
+  max-width:min(92%,720px);
+  min-width:0;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  word-break:normal;
+  hyphens:auto;
+}
+.answer-wrap{width:100%;}
+.answer-bubble{
+  display:block;
+  width:100%;
+  min-width:0;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  word-break:normal;
+  hyphens:auto;
+}
+.question-card time{overflow-wrap:anywhere;}
+@media(max-width:600px){
+  .ask-shell,.question-feed,.question-list,.question-card{width:100%;min-width:0;}
+  .bubble{width:fit-content;max-width:96%;}
+  .answer-wrap{width:100%;max-width:100%;}
+  .answer-bubble{width:100%;max-width:100%;}
+}
+html,body{max-width:100%;}
+body{overflow-x:clip;}
 </style>
 </head>
 <body>
@@ -168,52 +201,115 @@ function articleCard(a){const title=currentLang==='en'&&a.titleEn?a.titleEn:a.ti
 renderChrome('tanya');document.title=currentLang==='en'?'Ask Aryo & Anonymous Stories — Aryo Journal':'Tanya Aryo & Curhat Anonymous — Aryo Journal';
 let questionTab='all',questionPage=1,questionPages=1;
 function storyWrapText(ctx,text,x,y,maxWidth,lineHeight,maxLines){
-  const words=String(text||'').split(/\s+/).filter(Boolean);let line='',lines=[];
-  words.forEach(word=>{const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word;}else line=test;});
-  if(line)lines.push(line);const truncated=lines.length>maxLines;lines=lines.slice(0,maxLines);
-  if(truncated&&lines.length){let last=lines[lines.length-1];while(last&&ctx.measureText(last+'…').width>maxWidth)last=last.slice(0,-1);lines[lines.length-1]=last.trim()+'…';}
-  lines.forEach((value,index)=>ctx.fillText(value,x,y+index*lineHeight));return {lines:lines.length,bottom:y+lines.length*lineHeight,truncated};
+  const normalized=String(text||'').replace(/\r/g,'').replace(/\n+/g,' ').replace(/\s+/g,' ').trim();
+  const words=normalized.split(' ').filter(Boolean);let lines=[],line='';
+  const pushLongWord=(word)=>{
+    let part='';
+    for(const char of word){
+      const candidate=part+char;
+      if(ctx.measureText(candidate).width>maxWidth&&part){lines.push(part);part=char;}else part=candidate;
+    }
+    line=part;
+  };
+  for(const word of words){
+    const candidate=line?line+' '+word:word;
+    if(ctx.measureText(candidate).width<=maxWidth){line=candidate;continue;}
+    if(line){lines.push(line);line='';}
+    if(ctx.measureText(word).width>maxWidth)pushLongWord(word);else line=word;
+  }
+  if(line)lines.push(line);
+  const truncated=lines.length>maxLines;lines=lines.slice(0,maxLines);
+  if(truncated&&lines.length){let last=lines[lines.length-1];while(last&&ctx.measureText(last+'…').width>maxWidth)last=last.slice(0,-1);lines[lines.length-1]=last.trimEnd()+'…';}
+  lines.forEach((value,index)=>ctx.fillText(value,x,y+index*lineHeight));
+  return {lines:lines.length,bottom:y+Math.max(0,lines.length-1)*lineHeight,truncated};
 }
-function storyRoundRect(ctx,x,y,w,h,r,fill){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();ctx.fillStyle=fill;ctx.fill();}
+
+function storyMeasureText(ctx,text,maxWidth,maxLines){
+  const normalized=String(text||'').replace(/\r/g,'').replace(/\n+/g,' ').replace(/\s+/g,' ').trim();
+  const words=normalized.split(' ').filter(Boolean);let lines=[],line='';
+  for(const word of words){
+    let remaining=word;
+    if(ctx.measureText(remaining).width>maxWidth){
+      if(line){lines.push(line);line='';}
+      let part='';for(const char of remaining){if(ctx.measureText(part+char).width>maxWidth&&part){lines.push(part);part=char;}else part+=char;}remaining=part;
+    }
+    const candidate=line?line+' '+remaining:remaining;
+    if(ctx.measureText(candidate).width>maxWidth&&line){lines.push(line);line=remaining;}else line=candidate;
+  }
+  if(line)lines.push(line);
+  return {lines:Math.min(lines.length,maxLines)};
+}
+function storyRoundRect(ctx,x,y,w,h,r,fill){
+  ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();ctx.fillStyle=fill;ctx.fill();
+}
+function storyBubble(ctx,x,y,w,h,r,fill,tailSide){
+  storyRoundRect(ctx,x,y,w,h,r,fill);ctx.beginPath();
+  if(tailSide==='left'){ctx.moveTo(x+20,y+h-9);ctx.quadraticCurveTo(x+8,y+h+10,x+18,y+h+27);ctx.lineTo(x+55,y+h-5);}
+  else{ctx.moveTo(x+w-55,y+h-5);ctx.lineTo(x+w-18,y+h+27);ctx.quadraticCurveTo(x+w-8,y+h+10,x+w-20,y+h-9);}
+  ctx.closePath();ctx.fillStyle=fill;ctx.fill();
+}
+function storyVerifiedMark(ctx,cx,cy){
+  ctx.save();ctx.fillStyle='#6b7d3b';ctx.beginPath();ctx.arc(cx,cy,19,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#fff';ctx.lineWidth=4.5;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(cx-8,cy);ctx.lineTo(cx-2,cy+6);ctx.lineTo(cx+9,cy-7);ctx.stroke();ctx.restore();
+}
 async function shareQuestionStory(question){
   if(!question)throw new Error('Pertanyaan tidak ditemukan.');
   const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1920;const ctx=canvas.getContext('2d');
   if(!ctx)throw new Error('Browser tidak mendukung pembuatan gambar.');
-  const bg=ctx.createLinearGradient(0,0,1080,1920);bg.addColorStop(0,'#e9efe4');bg.addColorStop(1,'#f8f7f0');ctx.fillStyle=bg;ctx.fillRect(0,0,1080,1920);
-  ctx.fillStyle='rgba(85,107,47,.10)';ctx.beginPath();ctx.arc(1020,220,250,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(30,1540,190,0,Math.PI*2);ctx.fill();
-  const logo=new Image();logo.src='assets/images/brand-logo.png';
-  try{await new Promise((resolve,reject)=>{logo.onload=resolve;logo.onerror=reject;});const ratio=logo.naturalWidth/logo.naturalHeight;const w=420;ctx.drawImage(logo,82,90,w,w/ratio);}catch(error){ctx.fillStyle='#2f3a2e';ctx.font='bold 50px Arial';ctx.fillText('ARYO JOURNAL',82,165);}
-  ctx.fillStyle='#556b2f';ctx.font='700 25px Arial';ctx.fillText('RUANG TANYA & JAWAB',84,270);
-  ctx.fillStyle='#2f3a2e';ctx.font='700 61px Arial';ctx.fillText('Sebuah cerita,',82,355);ctx.fillText('sebuah perspektif.',82,425);
-  storyRoundRect(ctx,62,490,956,1065,44,'#ffffff');
-  ctx.fillStyle='#8a956e';ctx.font='700 24px Arial';ctx.fillText('PERTANYAAN',112,575);
-  ctx.fillStyle='#2f3a2e';ctx.font='700 34px Arial';ctx.fillText(String(question.name||'Anonim').slice(0,55),112,635);
-  ctx.fillStyle='#44513f';ctx.font='36px Arial';const qDraw=storyWrapText(ctx,question.question,112,710,850,52,9);
-  let y=Math.max(710+qDraw.lines*52+70,1180);
-  ctx.strokeStyle='#e1e6dc';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(112,y-35);ctx.lineTo(968,y-35);ctx.stroke();
-  if(String(question.answer||'').trim()){
-    ctx.fillStyle='#8a956e';ctx.font='700 24px Arial';ctx.fillText('JAWABAN ARYO',112,y+20);
-    ctx.fillStyle='#2f3a2e';ctx.font='33px Arial';storyWrapText(ctx,question.answer,112,y+82,850,48,Math.max(2,Math.min(7,Math.floor((1500-y)/48))));
-  }else{
-    ctx.fillStyle='#556b2f';ctx.font='700 31px Arial';ctx.fillText('Aryo akan meninjau dan membalasnya.',112,y+35);
-    ctx.fillStyle='#6c7768';ctx.font='27px Arial';ctx.fillText('Terima kasih sudah berbagi cerita.',112,y+90);
+
+  // Story visual sengaja dibuat minimal: tanpa logo besar, ornamen, judul, atau kartu footer.
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);
+  const left=80,right=1000;
+  ctx.textAlign='left';ctx.textBaseline='alphabetic';
+
+  // Pertanyaan pembaca.
+  const sender=String(question.name||'Anonim').trim().slice(0,60)||'Anonim';
+  ctx.fillStyle='#6c7768';ctx.font='36px Arial, sans-serif';ctx.fillText(sender,left,300);
+  const qFont=36,qLine=52,qX=left+36,qY=330,qWidth=748,qMax=4;
+  ctx.font=`${qFont}px Arial, sans-serif`;
+  const qDraw=storyMeasureText(ctx,question.question,qWidth,qMax);
+  const qLines=Math.max(1,qDraw.lines);
+  const qHeight=57+(qLines-1)*qLine+38;
+  storyBubble(ctx,left,qY,820,qHeight,36,'#e9ece7','left');
+  // Teks digambar ulang di atas bubble setelah bentuk selesai dibuat.
+  ctx.fillStyle='#20251f';ctx.font=`${qFont}px Arial, sans-serif`;
+  storyWrapText(ctx,question.question,qX,qY+57,qWidth,qLine,qMax);
+
+  let contentBottom=qY+qHeight;
+  const answer=String(question.answer||'').trim();
+  if(answer){
+    const labelY=contentBottom+118;
+    ctx.font='bold 36px Arial, sans-serif';ctx.fillStyle='#20251f';ctx.textAlign='right';ctx.fillText('Aryo',right-52,labelY);
+    storyVerifiedMark(ctx,right-22,labelY-12);ctx.textAlign='left';
+
+    const aFont=36,aLine=50,aX=220,aY=labelY+28,aWidth=708,aMax=9;
+    ctx.font=`${aFont}px Arial, sans-serif`;
+    const aDraw=storyMeasureText(ctx,answer,aWidth,aMax);
+    const aLines=Math.max(1,aDraw.lines);
+    const aHeight=56+(aLines-1)*aLine+40;
+    storyBubble(ctx,185,aY,815,aHeight,38,'#2f3a2e','right');
+    ctx.fillStyle='#ffffff';ctx.font=`${aFont}px Arial, sans-serif`;
+    storyWrapText(ctx,answer,aX,aY+56,aWidth,aLine,aMax);
+    contentBottom=aY+aHeight;
   }
-  storyRoundRect(ctx,62,1625,956,235,34,'#2f3a2e');
-  ctx.fillStyle='#e9efe4';ctx.font='700 27px Arial';ctx.fillText('BACA SELENGKAPNYA DI',104,1700);
-  ctx.fillStyle='#ffffff';ctx.font='700 48px Arial';ctx.fillText('aryojournal.web.id',104,1770);
-  ctx.fillStyle='#dce5d4';ctx.font='24px Arial';ctx.fillText('Cerita pembaca · Aryo Journal',104,1820);
-  ctx.fillStyle='#c5d0b8';ctx.font='700 19px Arial';ctx.fillText('© ARYO JOURNAL',104,1847);
+
+  // CTA berupa teks biasa, bukan banner/kartu tambahan.
+  const ctaY=Math.max(contentBottom+125,1410);
+  ctx.textAlign='left';ctx.fillStyle='#788174';ctx.font='34px Arial, sans-serif';
+  ctx.fillText(answer?'Baca jawaban lengkapnya di':'Lihat Tanya Aryo di',left,ctaY);
+  ctx.fillStyle='#20251f';ctx.font='bold 38px Arial, sans-serif';
+  ctx.fillText('www.aryojournal.web.id',left,ctaY+52);
+
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
   if(!blob)throw new Error('Gambar gagal dibuat.');
   const filename='aryo-journal-tanya-story-'+String(question.id||'cerita').slice(0,24)+'.png';
   const file=new File([blob],filename,{type:'image/png'});
   const downloadStory=()=>{const url=URL.createObjectURL(blob);const anchor=document.createElement('a');anchor.href=url;anchor.download=filename;document.body.appendChild(anchor);anchor.click();anchor.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);toast('Story PNG berhasil dibuat.');};
   if(navigator.canShare&&navigator.canShare({files:[file]})){
-    try{await navigator.share({files:[file],title:'Tanya Aryo — Aryo Journal',text:'Baca selengkapnya di aryojournal.web.id'});}
+    try{await navigator.share({files:[file],title:'Tanya Aryo — Aryo Journal',text:'Baca selengkapnya di www.aryojournal.web.id'});}
     catch(error){if(error.name==='AbortError')return;downloadStory();}
   }else{downloadStory();}
 }
-
 async function loadQuestions(){const root=document.getElementById('question-list');root.innerHTML='<div class="loading-line">Memuat pertanyaan...</div>';try{const res=await apiGet('questions',{tab:questionTab,page:questionPage,limit:10});if(!res.ok)throw new Error(res.error||t('error'));questionPages=res.pages||1;if(!res.data.length){root.innerHTML=`<div class="empty-state"><i class="bx bx-message-square-detail"></i><h3>${t('emptyQuestions')}</h3></div>`;}else{root.innerHTML=res.data.map(q=>`<article class="question-card"><div class="bubble-meta"><strong>${escapeHTML(q.name||'Anonim')}</strong><time>${formatDate(q.createdAt)}</time></div><div class="bubble">${escapeHTML(q.question)}</div>${q.answer?`<div class="answer-row"><div class="answer-wrap"><p class="answer-label">ARYO JOURNAL · ${formatDate(q.answeredAt)} <i class="bx bxs-check-circle verified-check" role="img" aria-label="Jawaban terverifikasi"></i></p><div class="answer-bubble">${escapeHTML(q.answer)}</div></div></div>`:''}<div class="question-actions"><button class="question-like" type="button" data-like-question="${escapeHTML(q.id)}"><i class="bx bx-heart"></i>${t('like')} <span>${Number(q.likes||0)}</span></button><button class="question-like" type="button" data-share-question="${escapeHTML(q.id)}"><i class="bx bx-image"></i>Story PNG</button><button class="question-like" type="button" data-notify-toggle="${escapeHTML(q.id)}"><i class="bx bx-bell"></i>Beri tahu saat dibalas</button></div><form class="question-notify-form" data-notify-form="${escapeHTML(q.id)}" hidden><label>Email untuk menerima pemberitahuan</label><div class="notify-fields"><input class="input" type="email" name="email" required maxlength="150" placeholder="nama@email.com"><button class="btn btn-small" type="submit">Aktifkan</button></div><p class="form-hint" aria-live="polite"></p></form></article>`).join('');root.querySelectorAll('[data-like-question]').forEach(b=>b.addEventListener('click',async()=>{try{const r=await apiPost('toggleQuestionLike',{questionId:b.dataset.likeQuestion,visitorId:visitorId()});b.querySelector('span').textContent=r.count;b.classList.toggle('liked',r.liked);b.querySelector('i').className=r.liked?'bx bxs-heart':'bx bx-heart';}catch(e){toast(e.message,true)}}));root.querySelectorAll('[data-share-question]').forEach(b=>b.addEventListener('click',async()=>{const question=res.data.find(item=>String(item.id)===String(b.dataset.shareQuestion));if(!question)return;b.disabled=true;try{await shareQuestionStory(question);}catch(error){toast(error.message||'Gagal membuat gambar.',true);}finally{b.disabled=false;}}));root.querySelectorAll('[data-notify-toggle]').forEach(button=>button.addEventListener('click',()=>{const form=root.querySelector(`[data-notify-form="${CSS.escape(button.dataset.notifyToggle)}"]`);if(form)form.hidden=!form.hidden;}));root.querySelectorAll('[data-notify-form]').forEach(form=>form.addEventListener('submit',async event=>{event.preventDefault();const input=form.querySelector('input[name="email"]');const hint=form.querySelector('.form-hint');const submit=form.querySelector('button[type="submit"]');submit.disabled=true;hint.textContent='Menyimpan...';try{const result=await apiPost('notifyQuestion',{questionId:form.dataset.notifyForm,email:input.value,visitorId:visitorId()});hint.textContent=result.message;form.reset();}catch(error){hint.textContent=error.message;hint.classList.add('error');}finally{submit.disabled=false;}}));}renderQuestionPager();}catch(err){root.innerHTML=`<div class="empty-state"><h3>${t('apiMissing')}</h3><p>${escapeHTML(err.message)}</p></div>`;}}
 function renderQuestionPager(){const el=document.getElementById('question-pagination');if(questionPages<=1){el.innerHTML='';return;}el.innerHTML=`<button class="page-btn" data-page="${questionPage-1}" ${questionPage===1?'disabled':''}><i class="bx bx-chevron-left"></i></button><span class="muted" style="padding:0 10px;font-size:.82rem">${questionPage} / ${questionPages}</span><button class="page-btn" data-page="${questionPage+1}" ${questionPage===questionPages?'disabled':''}><i class="bx bx-chevron-right"></i></button>`;el.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>{const n=Number(b.dataset.page);if(n>0&&n<=questionPages){questionPage=n;loadQuestions();}}));}
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{questionTab=b.dataset.tab;questionPage=1;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));loadQuestions();}));
