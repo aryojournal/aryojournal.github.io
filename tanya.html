@@ -129,113 +129,202 @@ function articleCard(a){const title=currentLang==='en'&&a.titleEn?a.titleEn:a.ti
 
 renderChrome('tanya');document.title=currentLang==='en'?'Ask Aryo & Anonymous Stories — Aryo Journal':'Tanya Aryo & Curhat Anonymous — Aryo Journal';
 let questionTab='unanswered',questionPage=1,questionPages=1;
-function storyWrapText(ctx,text,x,y,maxWidth,lineHeight,maxLines){
-  const source=String(text||'').replace(/\r/g,'');
-  const paragraphs=source.split('\n');
-  const lines=[];
-  const pushLongWord=(word)=>{
-    let part='';
-    for(const char of Array.from(word)){
-      const test=part+char;
-      if(part&&ctx.measureText(test).width>maxWidth){lines.push(part);part=char;}else part=test;
+function storyWrapLines(ctx, text, maxWidth, maxLines) {
+  const paragraphs = String(text || '').replace(/\r/g, '').split('\n');
+  const lines = [];
+  const splitLongWord = word => {
+    let part = '';
+    for (const char of Array.from(word)) {
+      if (part && ctx.measureText(part + char).width > maxWidth) {
+        lines.push(part);
+        part = char;
+      } else part += char;
     }
     return part;
   };
-  paragraphs.forEach((paragraph,index)=>{
-    const words=paragraph.trim().split(/\s+/).filter(Boolean);
-    if(!words.length){if(index<paragraphs.length-1)lines.push('');return;}
-    let line='';
-    words.forEach(word=>{
-      if(ctx.measureText(word).width>maxWidth){
-        if(line){lines.push(line);line='';}
-        line=pushLongWord(word);
+  paragraphs.forEach((paragraph, index) => {
+    const words = paragraph.trim().split(/\s+/).filter(Boolean);
+    if (!words.length) {
+      if (index < paragraphs.length - 1) lines.push('');
+      return;
+    }
+    let line = '';
+    words.forEach(word => {
+      if (ctx.measureText(word).width > maxWidth) {
+        if (line) lines.push(line);
+        line = splitLongWord(word);
         return;
       }
-      const candidate=line?line+' '+word:word;
-      if(line&&ctx.measureText(candidate).width>maxWidth){lines.push(line);line=word;}else line=candidate;
+      const candidate = line ? line + ' ' + word : word;
+      if (line && ctx.measureText(candidate).width > maxWidth) {
+        lines.push(line);
+        line = word;
+      } else line = candidate;
     });
-    if(line)lines.push(line);
+    if (line) lines.push(line);
   });
-  const truncated=lines.length>maxLines;
-  const visible=lines.slice(0,maxLines);
-  if(truncated&&visible.length){
-    let last=visible[visible.length-1];
-    while(last&&ctx.measureText(last+'…').width>maxWidth)last=last.slice(0,-1);
-    visible[visible.length-1]=last.trimEnd()+'…';
+  const truncated = lines.length > maxLines;
+  const visible = lines.slice(0, maxLines);
+  if (truncated && visible.length) {
+    let last = visible[visible.length - 1];
+    while (last && ctx.measureText(last + '…').width > maxWidth) last = last.slice(0, -1);
+    visible[visible.length - 1] = last.trimEnd() + '…';
   }
-  visible.forEach((value,index)=>{if(value)ctx.fillText(value,x,y+index*lineHeight);});
-  return {lines:visible.length,bottom:y+visible.length*lineHeight,truncated};
+  return visible;
 }
-function storyRoundRect(ctx,x,y,w,h,r,fill){
-  ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();ctx.fillStyle=fill;ctx.fill();
+
+function drawStoryBubble(ctx, x, y, width, height, radius, fill, tailSide, scale) {
+  const tailBase = 42 * scale;
+  const tailTip = 23 * scale;
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.lineTo(x + width - radius, y);
+  ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+  ctx.lineTo(x + width, y + height - radius);
+  ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+  if (tailSide === 'right') {
+    ctx.lineTo(x + width - tailBase, y + height);
+    ctx.quadraticCurveTo(x + width - 22 * scale, y + height + 4 * scale, x + width - 12 * scale, y + height + tailTip);
+    ctx.lineTo(x + width - 17 * scale, y + height + 2 * scale);
+    ctx.quadraticCurveTo(x + width - 25 * scale, y + height, x + width - 37 * scale, y + height);
+  } else {
+    ctx.lineTo(x + 44 * scale, y + height);
+    ctx.quadraticCurveTo(x + 24 * scale, y + height + 4 * scale, x + 12 * scale, y + height + tailTip);
+    ctx.lineTo(x + 17 * scale, y + height + 2 * scale);
+    ctx.quadraticCurveTo(x + 25 * scale, y + height, x + 37 * scale, y + height);
+  }
+  ctx.lineTo(x + radius, y + height);
+  ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+  ctx.lineTo(x, y + radius);
+  ctx.quadraticCurveTo(x, y, x + radius, y);
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
 }
-async function shareQuestionStory(question){
-  if(!question)throw new Error('Pertanyaan tidak ditemukan.');
-  const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1920;
-  const ctx=canvas.getContext('2d');
-  if(!ctx)throw new Error('Browser tidak mendukung pembuatan gambar.');
 
-  // Simple Aryo Journal story: plain background, one question bubble, one reply bubble.
-  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);
-  const ink='#263026',forest='#2f3a2e',olive='#556b2f',sage='#e9efe4',muted='#7a8574',line='#e1e6dc';
-  const left=76,right=1004,contentWidth=928;
+async function shareQuestionStory(question) {
+  if (!question) throw new Error('Pertanyaan tidak ditemukan.');
+  const canvas = document.createElement('canvas');
+  canvas.width = 1080;
+  canvas.height = 1920;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Browser tidak mendukung pembuatan gambar.');
 
-  ctx.textAlign='left';ctx.textBaseline='alphabetic';
-  ctx.fillStyle=forest;ctx.font='700 31px Arial';ctx.fillText('ARYO JOURNAL',left,118);
-  ctx.fillStyle=olive;ctx.font='700 23px Arial';ctx.textAlign='right';ctx.fillText('TANYA ARYO',right,118);
-  ctx.strokeStyle=line;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(left,158);ctx.lineTo(right,158);ctx.stroke();
+  // Minimal chat-story composition, matched to the supplied reference image.
+  const scale = canvas.width / 900;
+  const colors = {
+    background: '#ffffff',
+    ink: '#171917',
+    muted: '#777d78',
+    question: '#e9ece9',
+    answer: '#2f3a2e',
+    verified: '#7f9148',
+    white: '#ffffff'
+  };
+  ctx.fillStyle = colors.background;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
 
-  ctx.textAlign='left';ctx.fillStyle=muted;ctx.font='700 21px Arial';ctx.fillText('PERTANYAAN DARI',left,248);
-  ctx.fillStyle=ink;ctx.font='700 35px Arial';
-  const sender=String(question.name||'Anonim').trim().slice(0,48)||'Anonim';
-  ctx.fillText(sender,left,302);
+  const left = 68 * scale;
+  const questionWidth = 684 * scale;
+  const answerX = 154 * scale;
+  const answerWidth = 680 * scale;
+  const radius = 32 * scale;
+  const textInset = 29 * scale;
+  const messageFont = 31 * scale;
+  const lineHeight = 41 * scale;
+  const messageMaxWidth = (684 - 58) * scale;
+  const maxLines = 5;
 
-  const questionTop=350,questionTextX=left+38,questionTextY=questionTop+78;
-  ctx.font='39px Arial';
-  const qDraw=storyWrapText(ctx,question.question,questionTextX,questionTextY,contentWidth-76,55,8);
-  const questionHeight=Math.max(190,105+qDraw.lines*55);
-  // Draw the bubble over the temporary measurement text, then paint the text cleanly.
-  storyRoundRect(ctx,left,questionTop,contentWidth,questionHeight,28,sage);
-  ctx.fillStyle=ink;ctx.font='39px Arial';
-  storyWrapText(ctx,question.question,questionTextX,questionTextY,contentWidth-76,55,8);
+  // Sender name and question bubble.
+  const sender = String(question.name || 'Anonim').trim().slice(0, 48) || 'Anonim';
+  ctx.fillStyle = colors.muted;
+  ctx.font = `${29 * scale}px Arial, sans-serif`;
+  ctx.fillText(sender, left, 250 * scale);
 
-  let cursorY=questionTop+questionHeight+74;
-  const answer=String(question.answer||'').trim();
-  if(answer){
-    // Verified-looking author label: green tick beside Aryo.
-    ctx.textAlign='right';ctx.fillStyle=forest;ctx.font='700 27px Arial';ctx.fillText('Aryo',right-36,cursorY);
-    const tickX=right-22;
-    ctx.strokeStyle='#329b58';ctx.lineWidth=6;ctx.lineCap='round';ctx.lineJoin='round';
-    ctx.beginPath();ctx.moveTo(tickX-8,cursorY-9);ctx.lineTo(tickX-1,cursorY-2);ctx.lineTo(tickX+12,cursorY-17);ctx.stroke();
+  const questionTop = 276 * scale;
+  ctx.font = `${messageFont}px Arial, sans-serif`;
+  const questionLines = storyWrapLines(ctx, question.question, messageMaxWidth, maxLines);
+  const questionHeight = 80 * scale + Math.max(0, questionLines.length - 1) * lineHeight;
+  drawStoryBubble(ctx, left, questionTop, questionWidth, questionHeight, radius, colors.question, 'left', scale);
+  ctx.fillStyle = colors.ink;
+  ctx.font = `${messageFont}px Arial, sans-serif`;
+  questionLines.forEach((line, index) => {
+    if (line) ctx.fillText(line, left + textInset, questionTop + 50 * scale + index * lineHeight);
+  });
 
-    const answerTop=cursorY+24,answerTextX=left+38,answerTextY=answerTop+78;
-    ctx.textAlign='left';ctx.font='38px Arial';
-    const aMeasure=storyWrapText(ctx,answer,answerTextX,answerTextY,contentWidth-76,53,7);
-    const answerHeight=Math.max(185,105+aMeasure.lines*53);
-    storyRoundRect(ctx,left,answerTop,contentWidth,answerHeight,28,forest);
-    ctx.fillStyle='#ffffff';ctx.font='38px Arial';
-    storyWrapText(ctx,answer,answerTextX,answerTextY,contentWidth-76,53,7);
-    cursorY=answerTop+answerHeight;
-  }else{
-    ctx.textAlign='left';ctx.fillStyle=olive;ctx.font='700 27px Arial';
-    ctx.fillText('Menunggu jawaban Aryo',left,cursorY+14);
-    cursorY+=54;
+  // A reply gets the compact Aryo label and green verified check.
+  const answer = String(question.answer || '').trim();
+  if (answer) {
+    const answerLabelY = questionTop + questionHeight + 100 * scale;
+    const badgeX = answerX + answerWidth - 20 * scale;
+    const badgeY = answerLabelY - 11 * scale;
+    ctx.fillStyle = colors.ink;
+    ctx.font = `700 ${29 * scale}px Arial, sans-serif`;
+    ctx.textAlign = 'right';
+    ctx.fillText('Aryo', badgeX - 27 * scale, answerLabelY);
+
+    ctx.beginPath();
+    ctx.arc(badgeX, badgeY, 16 * scale, 0, Math.PI * 2);
+    ctx.fillStyle = colors.verified;
+    ctx.fill();
+    ctx.strokeStyle = colors.white;
+    ctx.lineWidth = 3.3 * scale;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(badgeX - 7 * scale, badgeY + 0 * scale);
+    ctx.lineTo(badgeX - 2 * scale, badgeY + 5 * scale);
+    ctx.lineTo(badgeX + 8 * scale, badgeY - 6 * scale);
+    ctx.stroke();
+
+    const answerTop = answerLabelY + 20 * scale;
+    ctx.textAlign = 'left';
+    ctx.font = `${messageFont}px Arial, sans-serif`;
+    const answerLines = storyWrapLines(ctx, answer, messageMaxWidth, maxLines);
+    const answerHeight = 80 * scale + Math.max(0, answerLines.length - 1) * lineHeight;
+    drawStoryBubble(ctx, answerX, answerTop, answerWidth, answerHeight, radius, colors.answer, 'right', scale);
+    ctx.fillStyle = colors.white;
+    ctx.font = `${messageFont}px Arial, sans-serif`;
+    answerLines.forEach((line, index) => {
+      if (line) ctx.fillText(line, answerX + textInset, answerTop + 50 * scale + index * lineHeight);
+    });
   }
 
-  const footerY=Math.max(cursorY+112,1680);
-  ctx.strokeStyle=line;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(left,footerY-46);ctx.lineTo(right,footerY-46);ctx.stroke();
-  ctx.textAlign='center';ctx.fillStyle=muted;ctx.font='26px Arial';ctx.fillText('Baca jawaban lengkapnya di',540,footerY+24);
-  ctx.fillStyle=forest;ctx.font='700 38px Arial';ctx.fillText('www.aryojournal.web.id',540,footerY+82);
+  // Quiet footer, deliberately separated from the conversation.
+  const footerX = left;
+  ctx.textAlign = 'left';
+  ctx.fillStyle = colors.muted;
+  ctx.font = `${28 * scale}px Arial, sans-serif`;
+  ctx.fillText('Baca jawaban lengkapnya di', footerX, 1175 * scale);
+  ctx.fillStyle = colors.ink;
+  ctx.font = `700 ${32 * scale}px Arial, sans-serif`;
+  ctx.fillText('www.aryojournal.web.id', footerX, 1218 * scale);
 
-  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
-  if(!blob)throw new Error('Gambar gagal dibuat.');
-  const filename='aryo-journal-tanya-story-'+String(question.id||'cerita').slice(0,24)+'.png';
-  const file=new File([blob],filename,{type:'image/png'});
-  const downloadStory=()=>{const url=URL.createObjectURL(blob);const anchor=document.createElement('a');anchor.href=url;anchor.download=filename;document.body.appendChild(anchor);anchor.click();anchor.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);toast('Story PNG berhasil dibuat.');};
-  if(navigator.canShare&&navigator.canShare({files:[file]})){
-    try{await navigator.share({files:[file],title:'Tanya Aryo — Aryo Journal',text:'Baca selengkapnya di https://www.aryojournal.web.id/askaryo'});}
-    catch(error){if(error.name==='AbortError')return;downloadStory();}
-  }else downloadStory();
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+  if (!blob) throw new Error('Gambar gagal dibuat.');
+  const filename = 'aryo-journal-tanya-story-' + String(question.id || 'cerita').slice(0, 24) + '.png';
+  const file = new File([blob], filename, { type: 'image/png' });
+  const downloadStory = () => {
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = filename;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    toast('Story PNG berhasil dibuat.');
+  };
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: 'Tanya Aryo — Aryo Journal', text: 'Baca selengkapnya di https://www.aryojournal.web.id/askaryo' });
+    } catch (error) {
+      if (error.name === 'AbortError') return;
+      downloadStory();
+    }
+  } else downloadStory();
 }
 
 async function loadQuestions(){const root=document.getElementById('question-list');root.innerHTML='<div class="loading-line">Memuat pertanyaan...</div>';try{const res=await apiGet('questions',{tab:questionTab,page:questionPage,limit:10});if(!res.ok)throw new Error(res.error||t('error'));questionPages=res.pages||1;if(!res.data.length){root.innerHTML=`<div class="empty-state"><i class="bx bx-message-square-detail"></i><h3>${t('emptyQuestions')}</h3></div>`;}else{root.innerHTML=res.data.map(q=>`<article class="question-card"><div class="bubble-meta"><strong>${escapeHTML(q.name||t('questionAnon'))}</strong><time>${formatDate(q.createdAt)}</time></div><div class="bubble">${escapeHTML(q.question)}</div>${q.answer?`<div class="answer-row"><div style="max-width:95%"><p class="answer-label"><i class="bx bxs-check-circle" style="color:#329b58" aria-label="Terverifikasi"></i> ${t('answerLabel')} · ${formatDate(q.answeredAt)}</p><div class="answer-bubble">${escapeHTML(q.answer)}</div></div></div>`:''}<div class="question-actions"><button class="question-like" type="button" data-like-question="${escapeHTML(q.id)}"><i class="bx bx-heart"></i>${t('like')} <span>${Number(q.likes||0)}</span></button><button class="question-like" type="button" data-share-question="${escapeHTML(q.id)}"><i class="bx bx-image"></i>Story PNG</button></div>${!q.answer?`<div class="question-notify"><button class="question-like" type="button" data-notify-toggle="${escapeHTML(q.id)}" aria-expanded="false"><i class="bx bx-bell"></i>${t('questionNotify')}</button><div class="question-notify-panel" data-notify-panel="${escapeHTML(q.id)}"><form data-notify-form="${escapeHTML(q.id)}"><input class="input" type="email" name="email" maxlength="150" required placeholder="${t('questionNotifyEmailPlaceholder')}" aria-label="${t('questionNotifyEmailPlaceholder')}"><button class="btn btn-small" type="submit">${t('questionNotifySubmit')}</button></form><p class="status-message" data-notify-status="${escapeHTML(q.id)}" aria-live="polite"></p></div></div>`:''}</article>`).join('');root.querySelectorAll('[data-like-question]').forEach(b=>b.addEventListener('click',async()=>{try{const r=await apiPost('toggleQuestionLike',{questionId:b.dataset.likeQuestion,visitorId:visitorId()});b.querySelector('span').textContent=r.count;b.classList.toggle('liked',r.liked);b.querySelector('i').className=r.liked?'bx bxs-heart':'bx bx-heart';}catch(e){toast(e.message,true)}}));root.querySelectorAll('[data-share-question]').forEach(b=>b.addEventListener('click',async()=>{const question=res.data.find(item=>String(item.id)===String(b.dataset.shareQuestion));if(!question)return;b.disabled=true;try{await shareQuestionStory(question);}catch(error){toast(error.message||'Gagal membuat gambar.',true);}finally{b.disabled=false;}}));root.querySelectorAll('[data-notify-toggle]').forEach(b=>b.addEventListener('click',()=>{const panel=root.querySelector('[data-notify-panel=\"'+b.dataset.notifyToggle+'\"]');if(!panel)return;const open=!panel.classList.contains('open');panel.classList.toggle('open',open);b.setAttribute('aria-expanded',String(open));if(open)panel.querySelector('input')?.focus();}));root.querySelectorAll('[data-notify-form]').forEach(form=>form.addEventListener('submit',async e=>{e.preventDefault();const status=root.querySelector('[data-notify-status=\"'+form.dataset.notifyForm+'\"]');const submit=form.querySelector('button[type=submit]');const fd=new FormData(form);submit.disabled=true;if(status){status.textContent=t('sending');status.className='status-message';}try{const result=await apiPost('notifyQuestion',{questionId:form.dataset.notifyForm,email:fd.get('email'),visitorId:visitorId()});if(status)status.textContent=result.message||t('success');form.reset();}catch(error){if(status){status.textContent=error.message||t('error');status.classList.add('error');}}finally{submit.disabled=false;}}));}renderQuestionPager();}catch(err){root.innerHTML=`<div class="empty-state"><h3>${t('apiMissing')}</h3><p>${escapeHTML(err.message)}</p></div>`;}}
