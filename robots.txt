@@ -4,4 +4,4 @@ Disallow: /admin.html
 Disallow: /mimin
 Allow: /
 
-Sitemap: https://aryojournal.web.id/sitemap.xml
+Sitemap: https://www.aryojournal.web.id/sitemap.xml
