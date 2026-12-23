@@ -2,3 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /admin.html
 Disallow: /mimin
+Allow: /
+
+Sitemap: https://aryojournal.web.id/sitemap.xml
